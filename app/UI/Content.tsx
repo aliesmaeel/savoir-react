@@ -8,7 +8,7 @@ type Props = {
   isRight?: boolean;
   /** Zero-based index of this block in the list. */
   index?: number;
-  /** If set, only these indexes render the “visit the site” button. If omitted, every block shows it. */
+  /** If set, only these indexes render the “Visit The Site” button. If omitted, every block shows it. */
   visitSiteIndexes?: number[];
   /** The link to the site. */
   linkToSite?: string;
@@ -33,7 +33,7 @@ export default function Content({ item, isRight, index = 0, visitSiteIndexes, li
         {showVisitSite ? (
           <Link to={linkToSite ?? ""} target={target ?? "_self"}>
             <Button className="!rounded-[4px] !py-[15px] lg:!px-[81px] text-[18px] h-[44px]">
-              visit the site
+              Visit The Site
             </Button>
           </Link>
         ) : null}
