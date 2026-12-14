@@ -19,7 +19,11 @@ export default function FooterContactUs() {
       </p>
 
       <div className="flex w-full flex-col items-start gap-[20px] lg:gap-[27px]">
-        <Link to={`tel:+71505074686`} className="flex items-center gap-[10px]">
+        <a
+          href="tel:+971505074686"
+          className="flex items-center gap-[10px]"
+          aria-label="Call +971505074686"
+        >
           <img
             loading="lazy"
             src={icon.phoneGold}
@@ -36,7 +40,7 @@ export default function FooterContactUs() {
           >
             +971505074686
           </p>
-        </Link>
+        </a>
 
         <Link
           to={`mailto:info@savoirproperties.com`}

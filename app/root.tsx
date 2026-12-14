@@ -16,6 +16,15 @@ import "./app.css";
 import { useEffect } from "react";
 import { NotificationsProvider } from "./components/notifications/NotificationsProvider";
 
+const GA_MEASUREMENT_ID = "G-DKD62HHVSJ";
+
+declare global {
+  interface Window {
+    dataLayer: unknown[];
+    gtag: (...args: unknown[]) => void;
+  }
+}
+
 export const links: Route.LinksFunction = () => [
   { rel: "icon", type: "image/svg+xml", href: "/images/icons/logo.svg" },
   { rel: "icon", href: "/favicon.ico", sizes: "any" },
@@ -53,6 +62,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Meta />
         {seoImage && <link rel="preload" as="image" href={seoImage} />}
         <Links />
+        <script
+          async
+          src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+              gtag('config', '${GA_MEASUREMENT_ID}');
+            `,
+          }}
+        />
       </head>
       <body>
         {children}
@@ -86,6 +109,14 @@ export default function App() {
 
   useEffect(() => {
     requestAnimationFrame(() => AOS.refreshHard());
+  }, [pathname]);
+
+  useEffect(() => {
+    if (typeof window.gtag !== "function") return;
+
+    window.gtag("config", GA_MEASUREMENT_ID, {
+      page_path: pathname,
+    });
   }, [pathname]);
 
   useEffect(() => {
