@@ -1,12 +1,7 @@
-﻿import { useRef } from "react";
 import { useState } from "react";
 import LondonMeetingForm from "./LondonMeetingForm";
 
-const partnershipCopy =
-  "Savoir Privé Properties is now the exclusive member of Mayfair International Realty in Dubai. Our clients can begin their search at The Mayfair Office on Maddox Street, and complete it with us here.";
-
 export default function MayfairPartnership() {
-  const detailsRef = useRef<HTMLDialogElement>(null);
   const [meetingOpen, setMeetingOpen] = useState(false);
 
   return (
@@ -96,14 +91,11 @@ export default function MayfairPartnership() {
             </div>
 
             <div className="flex w-full flex-col items-center gap-[18px]">
-              <button
-                type="button"
-                aria-haspopup="dialog"
-                onClick={() => detailsRef.current?.showModal()}
+              <a href="https://mayfair.savoirproperties.com/"
                 className="Jakarta min-h-[48px] w-full border border-[#111111] px-[20px] py-[16px] text-[10px] font-semibold uppercase tracking-[0.2em] transition-colors hover:bg-[#111111] hover:text-[#FFFFFF] focus-visible:outline-2 focus-visible:outline-offset-4 lg:w-auto lg:px-[32px]"
               >
                 Discover the partnership
-              </button>
+              </a>
               <button
                 type="button"
                 aria-haspopup="dialog"
@@ -116,35 +108,6 @@ export default function MayfairPartnership() {
         </div>
       </div>
 
-      <dialog
-        ref={detailsRef}
-        aria-labelledby="mayfair-details-heading"
-        className="fixed inset-0 m-auto max-h-[85vh] w-[calc(100%-48px)] max-w-[600px] overflow-y-auto bg-white p-[24px] text-[#111111] backdrop:bg-black/50 lg:p-[40px]"
-      >
-        <form method="dialog" className="mb-[24px] flex justify-end">
-          <button type="submit" autoFocus className="text-[15px] underline underline-offset-4">
-            Close
-          </button>
-        </form>
-        <h2 id="mayfair-details-heading" className="CormorantGaramond text-[28px] leading-[1.05] lg:text-[44px]">
-          Your Dubai home, <span className="italic">with a London address</span>
-        </h2>
-        <p className="mt-[24px] text-[15px] leading-[200%] lg:text-[18px]">{partnershipCopy}</p>
-        <p className="mt-[24px] text-[15px] leading-[200%] lg:text-[18px]">
-          The Mayfair Office<br />41–43 Maddox Street, London W1
-        </p>
-        <button
-          type="button"
-          aria-haspopup="dialog"
-          onClick={() => {
-            detailsRef.current?.close();
-            setMeetingOpen(true);
-          }}
-          className="mt-[28px] inline-block border border-[#111111] px-[24px] py-[16px] text-[15px] transition-colors hover:bg-[#111111] hover:text-[#FFFFFF]"
-        >
-          Arrange a London meeting
-        </button>
-      </dialog>
       {meetingOpen && <LondonMeetingForm onClose={() => setMeetingOpen(false)} />}
     </section>
   );
