@@ -3,6 +3,34 @@ import useIcons from "~/hooks/imageHooks/useIcons";
 import ProjectListedByContact from "./ProjectListedByContact";
 import { useLoaderData } from "react-router";
 import { shouldHideBedBath } from "~/utils/propertyType";
+import {
+  DESCRIPTION_PROSE_CLASS,
+  formatDescriptionHtml,
+} from "~/utils/formatDescription";
+
+const countWords = (value: string): number => {
+  if (!value) return 0;
+
+  return value
+    .replace(/<[^>]*>/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter((word) => word.length > 0).length;
+};
+
+const truncatePlainText = (value: string, wordLimit: number): string => {
+  if (!value) return "";
+
+  const words = value
+    .replace(/<[^>]*>/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter((word) => word.length > 0);
+
+  if (words.length <= wordLimit) return value.trim();
+
+  return `${words.slice(0, wordLimit).join(" ")}...`;
+};
 
 export default function ProjectDescription() {
   const { property } = useLoaderData() as { property: any };
@@ -20,138 +48,23 @@ export default function ProjectDescription() {
   }, [showPopup]);
 
   const icon = useIcons();
-  const isBrowser = typeof document !== "undefined";
-
-  const stripHtml = (html: string) =>
-    html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-
-  const countWords = (html: string): number => {
-    if (!html) return 0;
-
-    if (!isBrowser) {
-      return stripHtml(html)
-        .split(/\s+/)
-        .filter((word) => word.length > 0).length;
-    }
-
-    const tempDiv = document.createElement("div");
-    tempDiv.innerHTML = html;
-
-    const text = tempDiv.textContent || tempDiv.innerText || "";
-    const words = text
-      .trim()
-      .split(/\s+/)
-      .filter((word) => word.length > 0);
-
-    return words.length;
-  };
-
-  const truncateHtml = (html: string, wordLimit: number): string => {
-    if (!html) return "";
-
-    if (!isBrowser) {
-      const words = stripHtml(html)
-        .split(/\s+/)
-        .filter((word) => word.length > 0);
-
-      if (words.length <= wordLimit) return stripHtml(html);
-
-      return `${words.slice(0, wordLimit).join(" ")}...`;
-    }
-
-    const wordCount = countWords(html);
-
-    if (wordCount <= wordLimit) {
-      return html;
-    }
-
-    const tempDiv = document.createElement("div");
-    tempDiv.innerHTML = html;
-
-    const walker = document.createTreeWalker(
-      tempDiv,
-      NodeFilter.SHOW_TEXT,
-      null
-    );
-
-    let wordCountSoFar = 0;
-    let node: Node | null = null;
-    const nodesToRemove: Node[] = [];
-
-    while ((node = walker.nextNode())) {
-      const nodeText = node.textContent || "";
-      const words = nodeText
-        .trim()
-        .split(/\s+/)
-        .filter((word) => word.length > 0);
-
-      const nodeWordCount = words.length;
-
-      if (wordCountSoFar + nodeWordCount >= wordLimit) {
-        const wordsNeeded = wordLimit - wordCountSoFar;
-
-        if (wordsNeeded <= 0) {
-          nodesToRemove.push(node);
-        } else {
-          let searchPos = 0;
-          let charPos = 0;
-
-          for (let i = 0; i < wordsNeeded && i < words.length; i++) {
-            const wordIndex = nodeText.indexOf(words[i], searchPos);
-
-            if (wordIndex >= 0) {
-              charPos = wordIndex + words[i].length;
-              searchPos = charPos;
-            }
-          }
-
-          const textBeforeCut = nodeText.substring(0, charPos);
-          const lastSpaceIndex = textBeforeCut.lastIndexOf(" ");
-          const cutPosition = lastSpaceIndex > 0 ? lastSpaceIndex : charPos;
-
-          if (node.textContent) {
-            node.textContent = nodeText.substring(0, cutPosition).trim() + "...";
-          }
-        }
-
-        while ((node = walker.nextNode())) {
-          nodesToRemove.push(node);
-        }
-
-        break;
-      }
-
-      wordCountSoFar += nodeWordCount;
-    }
-
-    nodesToRemove.forEach((nodeToRemove) => {
-      if (nodeToRemove.parentNode) {
-        nodeToRemove.parentNode.removeChild(nodeToRemove);
-      }
-    });
-
-    const emptyElements = tempDiv.querySelectorAll("*");
-
-    emptyElements.forEach((el) => {
-      if (el.textContent?.trim() === "" && el.children.length === 0) {
-        el.remove();
-      }
-    });
-
-    return tempDiv.innerHTML;
-  };
+  const description = property.description_en || "";
 
   const truncatedDescription = useMemo(() => {
-    if (!property.description_en) return "";
+    if (!description) return "";
 
-    return truncateHtml(property.description_en, 40);
-  }, [property.description_en]);
+    return formatDescriptionHtml(truncatePlainText(description, 40));
+  }, [description]);
 
-  const shouldShowReadMore = useMemo(() => {
-    if (!property.description_en) return false;
+  const fullDescription = useMemo(
+    () => formatDescriptionHtml(description),
+    [description]
+  );
 
-    return countWords(property.description_en) > 40;
-  }, [property.description_en]);
+  const shouldShowReadMore = useMemo(
+    () => countWords(description) > 40,
+    [description]
+  );
 
   const handleOpenPopup = () => {
     setShowPopup(true);
@@ -198,7 +111,7 @@ export default function ProjectDescription() {
 
           <div className="flex w-full flex-col items-start gap-[4px]">
             <div
-              className="CormorantGaramond text-[14px] font-normal leading-[165%] tracking-[0.01em] text-[#050505] lg:text-[18px] [&_*]:!font-normal"
+              className={DESCRIPTION_PROSE_CLASS}
               style={{ textShadow: "0 0 0.22px currentColor" }}
               dangerouslySetInnerHTML={{
                 __html: truncatedDescription,
@@ -207,6 +120,7 @@ export default function ProjectDescription() {
 
             {shouldShowReadMore && (
               <button
+                type="button"
                 onClick={handleOpenPopup}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
@@ -263,6 +177,7 @@ export default function ProjectDescription() {
                 onClick={handleClosePopup}
                 className="flex h-[30px] w-[30px] items-center justify-center rounded-full transition-opacity duration-200 hover:opacity-70 lg:h-[38px] lg:w-[38px]"
                 aria-label="Close popup"
+                tabIndex={0}
               >
                 <img
                   loading="lazy"
@@ -275,10 +190,10 @@ export default function ProjectDescription() {
 
             <div className="flex-1 overflow-y-auto bg-white px-[21px] pb-[40px] pt-[20px] lg:px-[40px] lg:pb-[60px]">
               <div
-                className="CormorantGaramond text-[14px] font-normal leading-[160%] tracking-[0.01em] text-[#050505] lg:text-[18px] [&_*]:!font-normal"
+                className={DESCRIPTION_PROSE_CLASS}
                 style={{ textShadow: "0 0 0.22px currentColor" }}
                 dangerouslySetInnerHTML={{
-                  __html: property.description_en,
+                  __html: fullDescription,
                 }}
               />
             </div>

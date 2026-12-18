@@ -1,6 +1,10 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { useLoaderData } from "react-router";
 import useIcons from "~/hooks/imageHooks/useIcons";
+import {
+  DESCRIPTION_PROSE_CLASS,
+  formatDescriptionHtml,
+} from "~/utils/formatDescription";
 
 export default function OffPlanDescription() {
   const { property } = useLoaderData() as { property: any };
@@ -21,98 +25,41 @@ export default function OffPlanDescription() {
 
   const icon = useIcons();
 
-  const addBreakAfterFullStop = (html: string): string => {
-    if (!html) return "";
-    return html.replace(/\.\s*/g, ".<br/>");
-  };
+  const truncatePlainText = (value: string, wordLimit: number): string => {
+    if (!value) return "";
 
-  const truncateHtml = (html: string, wordLimit: number): string => {
-    if (!html) return "";
+    const words = value
+      .replace(/<[^>]*>/g, " ")
+      .trim()
+      .split(/\s+/)
+      .filter((word) => word.length > 0);
 
-    const tempDiv = document.createElement("div");
-    tempDiv.innerHTML = html;
-    const text = tempDiv.textContent || tempDiv.innerText || "";
-    const words = text.trim().split(/\s+/).filter((word) => word.length > 0);
+    if (words.length <= wordLimit) return value.trim();
 
-    if (words.length <= wordLimit) {
-      return html;
-    }
-
-    // Get the first 85 words
-    const truncatedWords = words.slice(0, wordLimit);
-    const truncatedText = truncatedWords.join(" ");
-
-    // Find the position in the original text where we should cut
-    const textBeforeTruncation = text.substring(
-      0,
-      text.indexOf(truncatedText) + truncatedText.length
-    );
-
-    // Try to find a good breaking point (end of sentence or word boundary)
-    let cutPosition = textBeforeTruncation.length;
-    const lastChar = textBeforeTruncation[cutPosition - 1];
-
-    // If we're in the middle of a word, try to find the end of the last complete word
-    if (lastChar && lastChar.match(/\w/)) {
-      const lastSpaceIndex = textBeforeTruncation.lastIndexOf(" ");
-      if (lastSpaceIndex > 0) {
-        cutPosition = lastSpaceIndex;
-      }
-    }
-
-    // Create a temporary element to find where to cut in HTML
-    const walker = document.createTreeWalker(
-      tempDiv,
-      NodeFilter.SHOW_TEXT,
-      null
-    );
-
-    let currentTextLength = 0;
-    let node: Node | null = null;
-
-    while ((node = walker.nextNode())) {
-      const nodeText = node.textContent || "";
-      const nextLength = currentTextLength + nodeText.length;
-
-      if (nextLength >= cutPosition) {
-        // We found the node where we need to cut
-        const remainingChars = cutPosition - currentTextLength;
-        if (remainingChars > 0 && node.textContent) {
-          node.textContent = node.textContent.substring(0, remainingChars);
-        }
-
-        // Remove all following nodes
-        let nextNode: Node | null = node.nextSibling;
-        while (nextNode) {
-          const toRemove = nextNode;
-          nextNode = nextNode.nextSibling;
-          toRemove.parentNode?.removeChild(toRemove);
-        }
-        break;
-      }
-
-      currentTextLength = nextLength;
-    }
-
-    return tempDiv.innerHTML;
+    return `${words.slice(0, wordLimit).join(" ")}...`;
   };
 
   const truncatedDescription = useMemo(() => {
     if (!property.description) return "";
-    return addBreakAfterFullStop(truncateHtml(property.description, 85));
+
+    return formatDescriptionHtml(truncatePlainText(property.description, 85));
   }, [property.description]);
 
   const fullDescriptionWithBreaks = useMemo(() => {
     if (!property.description) return "";
-    return addBreakAfterFullStop(property.description);
+
+    return formatDescriptionHtml(property.description);
   }, [property.description]);
 
   const shouldShowReadMore = useMemo(() => {
     if (!property.description) return false;
-    const tempDiv = document.createElement("div");
-    tempDiv.innerHTML = property.description;
-    const text = tempDiv.textContent || tempDiv.innerText || "";
-    const words = text.trim().split(/\s+/);
+
+    const words = property.description
+      .replace(/<[^>]*>/g, " ")
+      .trim()
+      .split(/\s+/)
+      .filter((word: string) => word.length > 0);
+
     return words.length > 85;
   }, [property.description]);
 
@@ -132,7 +79,7 @@ export default function OffPlanDescription() {
 
       <div className="flex w-full flex-col items-start gap-[4px]">
         <div
-          className="CormorantGaramond text-[14px] font-normal leading-[165%] tracking-[0.01em] text-[#050505] lg:text-[18px] [&_*]:!font-normal"
+          className={DESCRIPTION_PROSE_CLASS}
           style={{ textShadow: "0 0 0.22px currentColor" }}
           dangerouslySetInnerHTML={{
             __html: truncatedDescription,
@@ -178,7 +125,7 @@ export default function OffPlanDescription() {
 
             <div className="flex-1 overflow-y-auto px-[21px] pb-[40px] pt-[20px] lg:px-[40px] lg:pb-[60px]">
               <div
-                className="CormorantGaramond text-[14px] font-normal leading-[160%] tracking-[0.01em] text-[#050505] lg:text-[18px] [&_*]:!font-normal"
+                className={DESCRIPTION_PROSE_CLASS}
                 style={{ textShadow: "0 0 0.22px currentColor" }}
                 dangerouslySetInnerHTML={{
                   __html: fullDescriptionWithBreaks,
