@@ -29,7 +29,7 @@ const TYPE_LABEL: Record<string, string> = {
   CW: "Co-working Space",
   ST: "Storage",
   TH: "Townhouse",
-  VH: "Villa/House",
+  VH: "Villa",
   WB: "Whole Building",
   WH: "Warehouse",
   VI: "Villa",

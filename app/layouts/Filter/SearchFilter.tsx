@@ -31,10 +31,9 @@ const TYPE_OPTIONS: TypeOption[] = [
   { code: "CW", label: "Co-working Space" },
   { code: "ST", label: "Storage" },
   { code: "TH", label: "Townhouse" },
-  { code: "VH", label: "Villa/House" },
+  { code: "VH", label: "Villa" },
   { code: "WB", label: "Whole Building" },
   { code: "WH", label: "Warehouse" },
-  { code: "VI", label: "Villa" },
 ];
 
 const INTERESTED_VALUES = ["Buy", "Rent"] as const;

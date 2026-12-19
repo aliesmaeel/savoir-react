@@ -95,7 +95,12 @@ const buildSearchBody = (params: URLSearchParams) => {
   }
 
   const selectedType = types.length ? types[0] : null;
-  const requestType = selectedType === "OF" ? "Office-space" : selectedType;
+  const requestType =
+    selectedType === "OF"
+      ? "Office-space"
+      : selectedType === "VI"
+        ? "VH"
+        : selectedType;
 
   return {
     query,

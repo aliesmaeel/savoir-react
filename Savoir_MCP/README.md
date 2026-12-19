@@ -127,7 +127,7 @@ These behaviours were confirmed with read-only requests to production before the
 **`POST /api/search`**
 - `offering_type`: `RS` means sale and `RR` means rent. `null` returns both.
 - `completion_status`: `completed` or `off_plan`. Off-plan listings are sale only.
-- `type` takes **one code** (`AP`, `VI`, `TH`, `PH`, …). Sending an array causes a 500. Offices are stored as `Office-space`; the website's `OF` code matches nothing.
+- `type` takes **one code** (`AP`, `VH`, `TH`, `PH`, …). Sending an array causes a 500. Offices are stored as `Office-space`; the website's `OF` code matches nothing. Villas use `VH`.
 - `bedroom` and `bathroom` are **exact matches**. Studio is `0`. A non-numeric value such as `"studio"` is **silently ignored and returns every listing**, so the adapter only ever sends integers. The website's "5+" option actually means "exactly 5".
 - `min_price` and `max_price` are inclusive, in AED.
 - `query` is an array of **exact, case-insensitive location names** from `/api/search-suggestions` (community, sub-community or building), combined with OR. Partial names match nothing. The adapter therefore resolves user wording ("JBR", "Marina") to the exact names and reports any expansion it made.

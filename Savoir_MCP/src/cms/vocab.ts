@@ -40,7 +40,7 @@ export const COMPLETION_STATUS: Record<Completion, "completed" | "off_plan"> = {
  */
 export const PROPERTY_TYPES = {
   apartment: { code: "AP", label: "Apartment" },
-  villa: { code: "VI", label: "Villa" },
+  villa: { code: "VH", label: "Villa" },
   villa_house: { code: "VH", label: "Villa/House" },
   townhouse: { code: "TH", label: "Townhouse" },
   penthouse: { code: "PH", label: "Penthouse" },
@@ -86,7 +86,7 @@ const TYPE_LABELS: Record<string, string> = {
   CW: "Co-working Space",
   ST: "Storage",
   TH: "Townhouse",
-  VH: "Villa/House",
+  VH: "Villa",
   WB: "Whole Building",
   WH: "Warehouse",
   VI: "Villa",
