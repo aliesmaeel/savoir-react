@@ -2,6 +2,7 @@ import PageLayout from "~/layouts/PageLayout";
 import type { Route } from "./+types/home";
 import HeroSection from "~/components/Home/HeroSection";
 import HomeAbout from "~/components/Home/HomeAbout";
+import MayfairPartnership from "~/components/Home/MayfairPartnership";
 import HomeOurData from "~/components/Home/HomeOurData";
 import NewsInsights from "~/components/Home/NewsInsights/NewsInsights";
 import HomeProperties from "~/components/Home/HomeProperties/HomeProperties";
@@ -92,6 +93,7 @@ export default function Home() {
       <div className="w-full">
         <OffPlanProjects />
       </div>
+      <MayfairPartnership />
       <div className="w-full mt-[31px] lg:mt-[60px]">
         <GlobalProjects />
       </div>
